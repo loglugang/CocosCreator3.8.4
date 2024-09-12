@@ -2142,25 +2142,41 @@ export class Node extends CCObject implements ISchedulable, CustomSerializable {
     public setPosition(x: number, y: number, z?: number): void;
 
     public setPosition (val: Readonly<Vec3> | number, y?: number, z?: number): void {
-        const localPosition = this._lpos;
+        // const localPosition = this._lpos;
 
-        if (y === undefined) {
-            // The type of val is Readonly<Vec3>
-            if (localPosition.equals(val as Vec3)) {
-                return;
-            }
+        // if (y === undefined) {
+        //     // The type of val is Readonly<Vec3>
+        //     if (localPosition.equals(val as Vec3)) {
+        //         return;
+        //     }
 
-            Vec3.copy(localPosition, val as Vec3);
+        //     Vec3.copy(localPosition, val as Vec3);
+        // } else {
+        //     if (z === undefined) {
+        //         z = localPosition.z;
+        //     }
+
+        //     if (localPosition.equals(v3_a.set(val as number, y, z))) {
+        //         return;
+        //     }
+
+        //     Vec3.copy(localPosition, v3_a);
+        // }
+
+        // this.invalidateChildren(TransformBit.POSITION);
+        // if (this._eventMask & TRANSFORM_ON) {
+        //     this.emit(NodeEventType.TRANSFORM_CHANGED, TransformBit.POSITION);
+        // }
+
+        /**
+         * 用3.8.3的代码，3.8.4拖屏有BUG
+         */
+        if (y === undefined && z === undefined) {
+            Vec3.copy(this._lpos, val as Vec3);
+        } else if (z === undefined) {
+            Vec3.set(this._lpos, val as number, y!, this._lpos.z);
         } else {
-            if (z === undefined) {
-                z = localPosition.z;
-            }
-
-            if (localPosition.equals(v3_a.set(val as number, y, z))) {
-                return;
-            }
-
-            Vec3.copy(localPosition, v3_a);
+            Vec3.set(this._lpos, val as number, y!, z);
         }
 
         this.invalidateChildren(TransformBit.POSITION);
