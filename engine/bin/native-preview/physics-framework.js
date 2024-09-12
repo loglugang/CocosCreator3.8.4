@@ -1,0 +1,15 @@
+System.register(['./physics-framework-4fbb2dc6.js', './base.js', './index-86ba1af4.js', './physics-enum-a693f4d3.js', './deprecated-8040245a.js', './director-f112e67f.js', './scene-asset.jsb-f7aafbdf.js', './decorators-f6d53f40.js', './asset.jsb-5461d6c6.js', './builtin-res-mgr.jsb-fc207de0.js', './component-6aed765a.js', './touch-86a7b81c.js', './node-event-abbdd0d6.js', './define-92868f6c.js', './index.jsb-45861079.js', './device-fe365cc2.js', './pipeline-sub-state.jsb-fb23e4a9.js', './asset-enum-97e43733.js', './depend-util-c41aa799.js', './find-ee5c51c7.js', './index.jsb-665768f7.js', './collision-matrix-d3ee0098.js', './physics-selector-ecb52be7.js', './recycle-pool-e82a49cb.js', './util-7f9468ed.js', './mesh.jsb-183538e9.js', './capsule-1a3a6b83.js', './murmurhash2_gc-2108d723.js', './skeleton.jsb-65de2033.js', './terrain-asset-321046c9.js', './rendering-sub-mesh.jsb-ccc3d321.js', './render-texture.jsb-4d988c67.js', './deprecated-361e609f.js', './texture-buffer-pool-88fc0b99.js', './renderer-af4f5af7.js', './deprecated-65c4e7ba.js', './camera-component-fcaefec6.js', './model-renderer-4f079f89.js', './instantiate-7c8d6339.js', './impl-d75851cd.js', './cached-array-fbce148a.js', './move-19e10591.js'], (function (exports) {
+	'use strict';
+	return {
+		setters: [function (module) {
+			exports({ BoxCharacterController: module.q, BoxCollider: module.B, BoxColliderComponent: module.B, CapsuleCharacterController: module.o, CapsuleCollider: module.h, CapsuleColliderComponent: module.h, CharacterController: module.a, Collider: module.f, ColliderComponent: module.f, ConeCollider: module.j, ConfigurableConstraint: module.m, ConstantForce: module.b, Constraint: module.l, CylinderCollider: module.i, CylinderColliderComponent: module.i, FixedConstraint: module.F, HingeConstraint: module.H, MeshCollider: module.M, MeshColliderComponent: module.M, PhysicMaterial: module.c, PhysicsLineStripCastResult: module.e, PhysicsMaterial: module.c, PhysicsRayResult: module.d, PhysicsSystem: module.P, PlaneCollider: module.k, PointToPointConstraint: module.n, RigidBody: module.R, RigidBodyComponent: module.R, SimplexCollider: module.S, SphereCollider: module.g, SphereColliderComponent: module.g, TerrainCollider: module.T, physics: module.p });
+		}, function () {}, function () {}, function (module) {
+			exports({ EAxisDirection: module.b, EColliderType: module.a, EPhysicsDrawFlags: module.i, ERigidBodyType: module.E });
+		}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}, function () {}],
+		execute: (function () {
+
+
+
+		})
+	};
+}));

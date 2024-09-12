@@ -1,0 +1,77 @@
+System.register(['./index-86ba1af4.js', './define-92868f6c.js', './renderer-af4f5af7.js'], (function (exports) {
+    'use strict';
+    var ccclass, applyDecoratedInitializer, serializable, Layers, Renderer;
+    return {
+        setters: [function (module) {
+            ccclass = module.bK;
+            applyDecoratedInitializer = module.bM;
+            serializable = module.bg;
+        }, function (module) {
+            Layers = module.L;
+        }, function (module) {
+            Renderer = module.R;
+        }],
+        execute: (function () {
+
+            const getPhaseID = exports('g', (() => {
+              const phases = new Map();
+              let phaseNum = 0;
+              return phaseName => {
+                if (typeof phaseName === 'number') {
+                  return phaseName;
+                }
+                if (!phases.has(phaseName)) {
+                  phases.set(phaseName, 1 << phaseNum);
+                  phaseNum++;
+                }
+                return phases.get(phaseName);
+              };
+            })());
+
+            var _dec, _class, _class2, _initializer;
+            getPhaseID('specular-pass');
+            let ModelRenderer = exports('M', (_dec = ccclass('cc.ModelRenderer'), _dec(_class = (_class2 = class ModelRenderer extends Renderer {
+              constructor() {
+                super();
+                this._visFlags = _initializer && _initializer();
+                this._models = [];
+                this._priority = 0;
+              }
+              get visibility() {
+                return this._visFlags;
+              }
+              set visibility(val) {
+                this._visFlags = val;
+                this._onVisibilityChange(val);
+              }
+              get priority() {
+                return this._priority;
+              }
+              set priority(val) {
+                if (val === this._priority) return;
+                this._priority = val;
+                this._updatePriority();
+              }
+              _collectModels() {
+                return this._models;
+              }
+              onEnable() {
+                this._updatePriority();
+              }
+              _attachToScene() {}
+              _detachFromScene() {}
+              _onVisibilityChange(val) {}
+              _updatePriority() {
+                if (this._models.length > 0) {
+                  for (let i = 0; i < this._models.length; i++) {
+                    this._models[i].priority = this._priority;
+                  }
+                }
+              }
+            }, (_initializer = applyDecoratedInitializer(_class2.prototype, "_visFlags", [serializable], function () {
+              return Layers.Enum.NONE;
+            })), _class2)) || _class));
+
+        })
+    };
+}));

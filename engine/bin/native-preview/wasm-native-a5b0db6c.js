@@ -1,0 +1,50 @@
+System.register(['./index-86ba1af4.js', './impl-d75851cd.js'], (function (exports) {
+    'use strict';
+    var EDITOR, native;
+    return {
+        setters: [function (module) {
+            EDITOR = module.bN;
+        }, function (module) {
+            native = module.n;
+        }],
+        execute: (function () {
+
+            exports({
+                e: ensureWasmModuleReady,
+                f: fetchUrl,
+                i: instantiateWasm
+            });
+
+            function instantiateWasm(wasmUrl, importObject) {
+              return fetchBuffer(wasmUrl).then(arrayBuffer => WebAssembly.instantiate(arrayBuffer, importObject));
+            }
+            function fetchBuffer(binaryUrl) {
+              return new Promise((resolve, reject) => {
+                try {
+                  if (EDITOR) ;
+                  binaryUrl = `src/cocos-js/${binaryUrl}`;
+                  const arrayBuffer = native.fileUtils.getDataFromFile(binaryUrl);
+                  resolve(arrayBuffer);
+                } catch (e) {
+                  reject(e);
+                }
+              });
+            }
+            function fetchUrl(binaryUrl) {
+              return new Promise((resolve, reject) => {
+                try {
+                  if (EDITOR) ;
+                  binaryUrl = `src/cocos-js/${binaryUrl}`;
+                  resolve(binaryUrl);
+                } catch (e) {
+                  reject(e);
+                }
+              });
+            }
+            function ensureWasmModuleReady() {
+              return Promise.resolve();
+            }
+
+        })
+    };
+}));

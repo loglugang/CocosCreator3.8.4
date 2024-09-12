@@ -1,0 +1,7 @@
+
+> @types/cc-ambient-types@1.0.0 build
+> node ./scripts/build-consts.js
+
+
+Generate consts.d.ts: E:\editor_3d\v3.8.2\resources\3d\engine\packages\cc-ambient-types\lib\consts.d.ts
+

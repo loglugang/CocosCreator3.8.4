@@ -1,0 +1,1 @@
+System.register(["./xr-event-handle-27b4745f.js","./index-205d3957.js","./touch-783ee473.js"],(function(e){"use strict";return{setters:[function(t){e({DeviceType:t.D,XrKeyboardEventType:t.a,XrUIPressEvent:t.b,XrUIPressEventType:t.X})},function(){},function(){}],execute:function(){}}}));
