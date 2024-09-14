@@ -2315,25 +2315,37 @@ export class Node extends CCObject implements ISchedulable, CustomSerializable {
     public setScale(x: number, y: number, z?: number): void;
 
     public setScale (val: Readonly<Vec3> | number, y?: number, z?: number): void {
-        const localScale = this._lscale;
+        if(false)
+        {
+            const localScale = this._lscale;
 
-        if (y === undefined) {
-            if (localScale.equals(val as Vec3)) {
-                return;
+            if (y === undefined) {
+                if (localScale.equals(val as Vec3)) {
+                    return;
+                }
+
+                Vec3.copy(localScale, val as Vec3);
+            } else {
+                if (z === undefined) {
+                    z = localScale.z;
+                }
+
+                Vec3.set(v3_a, val as number, y, z);
+                if (localScale.equals(v3_a)) {
+                    return;
+                }
+
+                Vec3.copy(localScale, v3_a);
             }
-
-            Vec3.copy(localScale, val as Vec3);
-        } else {
-            if (z === undefined) {
-                z = localScale.z;
+        }
+        else{
+            if (y === undefined && z === undefined) {
+                Vec3.copy(this._lscale, val as Vec3);
+            } else if (z === undefined) {
+                Vec3.set(this._lscale, val as number, y!, this._lscale.z);
+            } else {
+                Vec3.set(this._lscale, val as number, y!, z);
             }
-
-            Vec3.set(v3_a, val as number, y, z);
-            if (localScale.equals(v3_a)) {
-                return;
-            }
-
-            Vec3.copy(localScale, v3_a);
         }
 
         this.invalidateChildren(TransformBit.SCALE);
@@ -2584,44 +2596,73 @@ export class Node extends CCObject implements ISchedulable, CustomSerializable {
     public setWorldScale (val: Vec3 | number, y?: number, z?: number): void {
         const worldScale = this._scale;
 
-        // Force update may happen in the situation:
-        // - node is created, and added to a scene
-        // - set node's world scale to default value(Vec3(1,1,1)), which equals to node._scale
-        // Then need to update local scale.
-        const forceUpdateLocalScale = this._parent
-                                    && (this._transformFlags & TransformBit.SCALE) !== TransformBit.NONE;
-        const parent = this._parent;
-        if (parent) {
-            this.updateWorldTransform();
-        }
-        if (y === undefined) {
-            if (!forceUpdateLocalScale && worldScale.equals(val as Vec3)) {
-                return;
+        if(false)
+        {
+            // Force update may happen in the situation:
+            // - node is created, and added to a scene
+            // - set node's world scale to default value(Vec3(1,1,1)), which equals to node._scale
+            // Then need to update local scale.
+            const forceUpdateLocalScale = this._parent
+                                        && (this._transformFlags & TransformBit.SCALE) !== TransformBit.NONE;
+            const parent = this._parent;
+            if (parent) {
+                this.updateWorldTransform();
             }
+            if (y === undefined) {
+                if (!forceUpdateLocalScale && worldScale.equals(val as Vec3)) {
+                    return;
+                }
 
-            Vec3.copy(worldScale, val as Vec3);
-        } else {
-            Vec3.set(v3_a, val as number, y, z!);
-            if (!forceUpdateLocalScale && worldScale.equals(v3_a)) {
-                return;
+                Vec3.copy(worldScale, val as Vec3);
+            } else {
+                Vec3.set(v3_a, val as number, y, z!);
+                if (!forceUpdateLocalScale && worldScale.equals(v3_a)) {
+                    return;
+                }
+
+                Vec3.copy(worldScale, v3_a);
             }
-
-            Vec3.copy(worldScale, v3_a);
+            if (parent) {
+                v3_a.x = worldScale.x / Vec3.set(v3_b, this._mat.m00, this._mat.m01, this._mat.m02).length();
+                v3_a.y = worldScale.y / Vec3.set(v3_b, this._mat.m04, this._mat.m05, this._mat.m06).length();
+                v3_a.z = worldScale.z / Vec3.set(v3_b, this._mat.m08, this._mat.m09, this._mat.m10).length();
+                Mat4.scale(m4_1, this._mat, v3_a);
+                Mat4.multiply(m4_2, Mat4.invert(m4_2, parent._mat), m4_1);
+                Mat3.fromQuat(m3_1, Quat.conjugate(qt_1, this._lrot));
+                Mat3.multiplyMat4(m3_1, m3_1, m4_2);
+                this._lscale.x = Vec3.set(v3_a, m3_1.m00, m3_1.m01, m3_1.m02).length();
+                this._lscale.y = Vec3.set(v3_a, m3_1.m03, m3_1.m04, m3_1.m05).length();
+                this._lscale.z = Vec3.set(v3_a, m3_1.m06, m3_1.m07, m3_1.m08).length();
+            } else {
+                Vec3.copy(this._lscale, worldScale);
+            }
         }
-        if (parent) {
-            v3_a.x = worldScale.x / Vec3.set(v3_b, this._mat.m00, this._mat.m01, this._mat.m02).length();
-            v3_a.y = worldScale.y / Vec3.set(v3_b, this._mat.m04, this._mat.m05, this._mat.m06).length();
-            v3_a.z = worldScale.z / Vec3.set(v3_b, this._mat.m08, this._mat.m09, this._mat.m10).length();
-            Mat4.scale(m4_1, this._mat, v3_a);
-            Mat4.multiply(m4_2, Mat4.invert(m4_2, parent._mat), m4_1);
-            Mat3.fromQuat(m3_1, Quat.conjugate(qt_1, this._lrot));
-            Mat3.multiplyMat4(m3_1, m3_1, m4_2);
-            this._lscale.x = Vec3.set(v3_a, m3_1.m00, m3_1.m01, m3_1.m02).length();
-            this._lscale.y = Vec3.set(v3_a, m3_1.m03, m3_1.m04, m3_1.m05).length();
-            this._lscale.z = Vec3.set(v3_a, m3_1.m06, m3_1.m07, m3_1.m08).length();
-        } else {
-            Vec3.copy(this._lscale, worldScale);
+        else{
+            const parent = this._parent;
+            if (parent) {
+                this.updateWorldTransform();
+            }
+            if (y === undefined || z === undefined) {
+                Vec3.copy(this._scale, val as Vec3);
+            } else {
+                Vec3.set(this._scale, val as number, y, z);
+            }
+            if (parent) {
+                v3_a.x = this._scale.x / Vec3.set(v3_b, this._mat.m00, this._mat.m01, this._mat.m02).length();
+                v3_a.y = this._scale.y / Vec3.set(v3_b, this._mat.m04, this._mat.m05, this._mat.m06).length();
+                v3_a.z = this._scale.z / Vec3.set(v3_b, this._mat.m08, this._mat.m09, this._mat.m10).length();
+                Mat4.scale(m4_1, this._mat, v3_a);
+                Mat4.multiply(m4_2, Mat4.invert(m4_2, parent._mat), m4_1);
+                Mat3.fromQuat(m3_1, Quat.conjugate(qt_1, this._lrot));
+                Mat3.multiplyMat4(m3_1, m3_1, m4_2);
+                this._lscale.x = Vec3.set(v3_a, m3_1.m00, m3_1.m01, m3_1.m02).length();
+                this._lscale.y = Vec3.set(v3_a, m3_1.m03, m3_1.m04, m3_1.m05).length();
+                this._lscale.z = Vec3.set(v3_a, m3_1.m06, m3_1.m07, m3_1.m08).length();
+            } else {
+                Vec3.copy(this._lscale, this._scale);
+            }
         }
+        
 
         this.invalidateChildren(TransformBit.SCALE);
         if (this._eventMask & TRANSFORM_ON) {
