@@ -2142,43 +2142,42 @@ export class Node extends CCObject implements ISchedulable, CustomSerializable {
     public setPosition(x: number, y: number, z?: number): void;
 
     public setPosition (val: Readonly<Vec3> | number, y?: number, z?: number): void {
-        // const localPosition = this._lpos;
-
-        // if (y === undefined) {
-        //     // The type of val is Readonly<Vec3>
-        //     if (localPosition.equals(val as Vec3)) {
-        //         return;
-        //     }
-
-        //     Vec3.copy(localPosition, val as Vec3);
-        // } else {
-        //     if (z === undefined) {
-        //         z = localPosition.z;
-        //     }
-
-        //     if (localPosition.equals(v3_a.set(val as number, y, z))) {
-        //         return;
-        //     }
-
-        //     Vec3.copy(localPosition, v3_a);
-        // }
-
-        // this.invalidateChildren(TransformBit.POSITION);
-        // if (this._eventMask & TRANSFORM_ON) {
-        //     this.emit(NodeEventType.TRANSFORM_CHANGED, TransformBit.POSITION);
-        // }
-
-        /**
-         * 用3.8.3的代码，3.8.4拖屏有BUG
-         */
-        if (y === undefined && z === undefined) {
-            Vec3.copy(this._lpos, val as Vec3);
-        } else if (z === undefined) {
-            Vec3.set(this._lpos, val as number, y!, this._lpos.z);
-        } else {
-            Vec3.set(this._lpos, val as number, y!, z);
+        if(false)
+        {
+            const localPosition = this._lpos;
+    
+            if (y === undefined) {
+                // The type of val is Readonly<Vec3>
+                if (localPosition.equals(val as Vec3)) {
+                    return;
+                }
+    
+                Vec3.copy(localPosition, val as Vec3);
+            } else {
+                if (z === undefined) {
+                    z = localPosition.z;
+                }
+    
+                if (localPosition.equals(v3_a.set(val as number, y, z))) {
+                    return;
+                }
+    
+                Vec3.copy(localPosition, v3_a);
+            }
         }
-
+        else{
+            /**
+             * 用3.8.3的代码，3.8.4拖屏有BUG
+             */
+            if (y === undefined && z === undefined) {
+                Vec3.copy(this._lpos, val as Vec3);
+            } else if (z === undefined) {
+                Vec3.set(this._lpos, val as number, y!, this._lpos.z);
+            } else {
+                Vec3.set(this._lpos, val as number, y!, z);
+            }
+        }
+        
         this.invalidateChildren(TransformBit.POSITION);
         if (this._eventMask & TRANSFORM_ON) {
             this.emit(NodeEventType.TRANSFORM_CHANGED, TransformBit.POSITION);
@@ -2397,48 +2396,76 @@ export class Node extends CCObject implements ISchedulable, CustomSerializable {
     public setWorldPosition(x: number, y: number, z: number): void;
 
     public setWorldPosition (val: Vec3 | number, y?: number, z?: number): void {
-        const worldPosition = this._pos;
+        if(false)
+        {
+            const worldPosition = this._pos;
 
-        // Force update may happen in the situation:
-        // - node is created, and added to a scene
-        // - set node's world position to default value(Vec3.ZERO), which equals to node._pos
-        // Then need to update local position, or local position will be wrong.
-        const forceUpdateLocalPosition = this._parent
-                                         && (this._transformFlags & TransformBit.POSITION) !== TransformBit.NONE;
+            // Force update may happen in the situation:
+            // - node is created, and added to a scene
+            // - set node's world position to default value(Vec3.ZERO), which equals to node._pos
+            // Then need to update local position, or local position will be wrong.
+            const forceUpdateLocalPosition = this._parent
+                                            && (this._transformFlags & TransformBit.POSITION) !== TransformBit.NONE;
 
-        if (y === undefined) {
-            if (!forceUpdateLocalPosition && worldPosition.equals(val as Vec3)) {
-                return;
+            if (y === undefined) {
+                if (!forceUpdateLocalPosition && worldPosition.equals(val as Vec3)) {
+                    return;
+                }
+
+                Vec3.copy(worldPosition, val as Vec3);
+            } else {
+                Vec3.set(v3_a, val as number, y, z!);
+
+                if (!forceUpdateLocalPosition && worldPosition.equals(v3_a)) {
+                    return;
+                }
+
+                Vec3.copy(worldPosition, v3_a);
             }
 
-            Vec3.copy(worldPosition, val as Vec3);
-        } else {
-            Vec3.set(v3_a, val as number, y, z!);
-
-            if (!forceUpdateLocalPosition && worldPosition.equals(v3_a)) {
-                return;
+            const parent = this._parent;
+            const local = this._lpos;
+            if (parent) {
+                // TODO: benchmark these approaches
+                /* */
+                parent.updateWorldTransform();
+                Vec3.transformMat4(local, worldPosition, Mat4.invert(m4_1, parent._mat));
+                /* *
+                parent.inverseTransformPoint(local, this._pos);
+                /* */
+            } else {
+                Vec3.copy(local, worldPosition);
             }
 
-            Vec3.copy(worldPosition, v3_a);
+            this.invalidateChildren(TransformBit.POSITION);
+            if (this._eventMask & TRANSFORM_ON) {
+                this.emit(NodeEventType.TRANSFORM_CHANGED, TransformBit.POSITION);
+            }
         }
-
-        const parent = this._parent;
-        const local = this._lpos;
-        if (parent) {
-            // TODO: benchmark these approaches
-            /* */
-            parent.updateWorldTransform();
-            Vec3.transformMat4(local, worldPosition, Mat4.invert(m4_1, parent._mat));
-            /* *
-            parent.inverseTransformPoint(local, this._pos);
-            /* */
-        } else {
-            Vec3.copy(local, worldPosition);
-        }
-
-        this.invalidateChildren(TransformBit.POSITION);
-        if (this._eventMask & TRANSFORM_ON) {
-            this.emit(NodeEventType.TRANSFORM_CHANGED, TransformBit.POSITION);
+        else{
+            if (y === undefined || z === undefined) {
+                Vec3.copy(this._pos, val as Vec3);
+            } else {
+                Vec3.set(this._pos, val as number, y, z);
+            }
+            const parent = this._parent;
+            const local = this._lpos;
+            if (parent) {
+                // TODO: benchmark these approaches
+                /* */
+                parent.updateWorldTransform();
+                Vec3.transformMat4(local, this._pos, Mat4.invert(m4_1, parent._mat));
+                /* *
+                parent.inverseTransformPoint(local, this._pos);
+                /* */
+            } else {
+                Vec3.copy(local, this._pos);
+            }
+    
+            this.invalidateChildren(TransformBit.POSITION);
+            if (this._eventMask & TRANSFORM_ON) {
+                this.emit(NodeEventType.TRANSFORM_CHANGED, TransformBit.POSITION);
+            }
         }
     }
 
