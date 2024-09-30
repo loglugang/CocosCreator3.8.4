@@ -72,7 +72,7 @@ function handleZip(url, options, onComplete) {
     cacheManager.updateLastTime(url);
     onComplete && onComplete(null, cachedUnzip.url);
   } else if (REGEX.test(url)) {
-    downloadFile(url, null, options.header, options.onFileProgress, function (err, downloadedZipPath) {
+    downloadFile(url, options.downloadPath, options.header, options.onFileProgress, function (err, downloadedZipPath) {
       if (err) {
         onComplete && onComplete(err);
         return;
@@ -637,7 +637,8 @@ var _window$fsUtils = window.fsUtils,
   deleteFile = _window$fsUtils.deleteFile,
   rmdirSync = _window$fsUtils.rmdirSync,
   unzip = _window$fsUtils.unzip,
-  isOutOfStorage = _window$fsUtils.isOutOfStorage;
+  isOutOfStorage = _window$fsUtils.isOutOfStorage,
+  exists = _window$fsUtils.exists;
 var checkNextPeriod = false;
 var writeCacheFileList = null;
 var cleaning = false;
@@ -847,6 +848,7 @@ var cacheManager = {
     var targetPath = "".concat(this.cacheDir, "/").concat(cacheBundleRoot, "/").concat(time).concat(suffix++);
     var self = this;
     makeDirSync(targetPath, true);
+    console.error("\u89E3\u538B\u6587\u4EF6\uFF1A".concat(zipFilePath));
     unzip(zipFilePath, targetPath, function (err) {
       if (err) {
         rmdirSync(targetPath, true);
@@ -864,6 +866,13 @@ var cacheManager = {
       });
       self.writeCacheFile();
       onComplete && onComplete(null, targetPath);
+
+      //文件存在才删除
+      exists(zipFilePath, function (res) {
+        if (res) {
+          deleteFile(zipFilePath);
+        }
+      });
     });
   },
   _isZipFile: function _isZipFile(url) {

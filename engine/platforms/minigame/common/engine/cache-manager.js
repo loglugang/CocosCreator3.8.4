@@ -25,7 +25,7 @@
 const {
     getUserDataPath, readJsonSync, makeDirSync,
     writeFileSync, copyFile, downloadFile, deleteFile,
-    rmdirSync, unzip, isOutOfStorage,
+    rmdirSync, unzip, isOutOfStorage,exists,
 } = window.fsUtils;
 
 let checkNextPeriod = false;
@@ -244,6 +244,10 @@ const cacheManager = {
         const targetPath = `${this.cacheDir}/${cacheBundleRoot}/${time}${suffix++}`;
         const self = this;
         makeDirSync(targetPath, true);
+
+
+        // console.error(`解压文件：${zipFilePath}`)
+
         unzip(zipFilePath, targetPath, (err) => {
             if (err) {
                 rmdirSync(targetPath, true);
@@ -257,6 +261,13 @@ const cacheManager = {
             self.cachedFiles.add(id, { bundle: cacheBundleRoot, url: targetPath, lastTime: time });
             self.writeCacheFile();
             onComplete && onComplete(null, targetPath);
+
+            //文件存在才删除
+            exists(zipFilePath, (res) => {
+                if (res) {
+                    deleteFile(zipFilePath);
+                }
+            })
         });
     },
 

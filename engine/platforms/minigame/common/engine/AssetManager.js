@@ -67,7 +67,7 @@ function handleZip (url, options, onComplete) {
         cacheManager.updateLastTime(url);
         onComplete && onComplete(null, cachedUnzip.url);
     } else if (REGEX.test(url)) {
-        downloadFile(url, null, options.header, options.onFileProgress, (err, downloadedZipPath) => {
+        downloadFile(url, options.downloadPath, options.header, options.onFileProgress, (err, downloadedZipPath) => {
             if (err) {
                 onComplete && onComplete(err);
                 return;
