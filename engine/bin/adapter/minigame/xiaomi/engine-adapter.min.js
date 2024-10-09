@@ -515,6 +515,9 @@ cc.assetManager.init = function (options) {
       var delegate = this._delegate;
       var cbs = this._eventListeners;
       cbs.onKeyboardInput = function (res) {
+        if (res.value.length > delegate.maxLength) {
+          res.value = res.value.substr(0, delegate.maxLength);
+        }
         if (delegate._string !== res.value) {
           delegate._editBoxTextChanged(res.value);
         }
@@ -579,7 +582,8 @@ cc.assetManager.init = function (options) {
       var multiline = delegate.inputMode === EditBoxComp.InputMode.ANY;
       __globalAdapter.showKeyboard({
         defaultValue: delegate.string,
-        maxLength: delegate.maxLength < 0 ? MAX_VALUE : delegate.maxLength,
+        maxLength: MAX_VALUE,
+        //delegate.maxLength < 0 ? MAX_VALUE : delegate.maxLength,
         multiple: multiline,
         confirmHold: false,
         confirmType: getKeyboardReturnType(delegate.returnType),
@@ -848,7 +852,9 @@ var cacheManager = {
     var targetPath = "".concat(this.cacheDir, "/").concat(cacheBundleRoot, "/").concat(time).concat(suffix++);
     var self = this;
     makeDirSync(targetPath, true);
-    console.error("\u89E3\u538B\u6587\u4EF6\uFF1A".concat(zipFilePath));
+
+    // console.error(`解压文件：${zipFilePath}`)
+
     unzip(zipFilePath, targetPath, function (err) {
       if (err) {
         rmdirSync(targetPath, true);
