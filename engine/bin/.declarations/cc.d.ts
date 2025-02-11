@@ -51055,6 +51055,8 @@ declare module "cc" {
         beforeDraw(): void;
         afterRender(): void;
         afterPresent(): void;
+        get_BufferMemory(): number;
+        get_TextureMemory(): number;
     }
     export const profiler: Profiler;
     /**

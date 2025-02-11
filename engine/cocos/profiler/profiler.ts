@@ -23,22 +23,22 @@
  THE SOFTWARE.
 */
 
-import { TEST } from 'internal:constants';
-import { MeshRenderer } from '../3d/framework/mesh-renderer';
-import { createMesh } from '../3d/misc';
-import { Material } from '../asset/assets/material';
-import { Format, TextureType, TextureUsageBit, Texture, TextureInfo, Device, BufferTextureCopy, Swapchain, deviceManager } from '../gfx';
-import { Layers } from '../scene-graph';
-import { Node } from '../scene-graph/node';
-import { ICounterOption } from './counter';
-import { PerfCounter } from './perf-counter';
-import { Pass } from '../render-scene';
-import { preTransforms, System, sys, cclegacy, Settings, settings, warnID } from '../core';
-import { Root } from '../root';
-import { director } from '../game';
-import { ccwindow } from '../core/global-exports';
+import { TEST } from "internal:constants";
+import { MeshRenderer } from "../3d/framework/mesh-renderer";
+import { createMesh } from "../3d/misc";
+import { Material } from "../asset/assets/material";
+import { Format, TextureType, TextureUsageBit, Texture, TextureInfo, Device, BufferTextureCopy, Swapchain, deviceManager } from "../gfx";
+import { Layers } from "../scene-graph";
+import { Node } from "../scene-graph/node";
+import { ICounterOption } from "./counter";
+import { PerfCounter } from "./perf-counter";
+import { Pass } from "../render-scene";
+import { preTransforms, System, sys, cclegacy, Settings, settings, warnID } from "../core";
+import { Root } from "../root";
+import { director } from "../game";
+import { ccwindow } from "../core/global-exports";
 
-const _characters = '0123456789. ';
+const _characters = "0123456789. ";
 
 const _average = 500;
 
@@ -53,7 +53,7 @@ const _string2offset = {
     7: 7,
     8: 8,
     9: 9,
-    '.': 10,
+    ".": 10,
 };
 
 interface IProfilerState {
@@ -72,16 +72,16 @@ interface IProfilerState {
 
 const _profileInfo = {
     fps: { desc: `Framerate (FPS)`, below: 30, average: _average, isInteger: true },
-    draws: { desc: 'Draw call', isInteger: true },
-    frame: { desc: 'Frame time (ms)', min: 0, max: 50, average: _average },
-    instances: { desc: 'Instance Count', isInteger: true },
-    tricount: { desc: 'Triangle', isInteger: true },
-    logic: { desc: 'Game Logic (ms)', min: 0, max: 50, average: _average, color: '#080' },
-    physics: { desc: 'Physics (ms)', min: 0, max: 50, average: _average },
-    render: { desc: 'Renderer (ms)', min: 0, max: 50, average: _average, color: '#f90' },
-    present: { desc: 'Present (ms)', min: 0, max: 50, average: _average, color: '#f90' },
-    textureMemory: { desc: 'GFX Texture Mem(M)' },
-    bufferMemory: { desc: 'GFX Buffer Mem(M)' },
+    draws: { desc: "Draw call", isInteger: true },
+    frame: { desc: "Frame time (ms)", min: 0, max: 50, average: _average },
+    instances: { desc: "Instance Count", isInteger: true },
+    tricount: { desc: "Triangle", isInteger: true },
+    logic: { desc: "Game Logic (ms)", min: 0, max: 50, average: _average, color: "#080" },
+    physics: { desc: "Physics (ms)", min: 0, max: 50, average: _average },
+    render: { desc: "Renderer (ms)", min: 0, max: 50, average: _average, color: "#f90" },
+    present: { desc: "Present (ms)", min: 0, max: 50, average: _average, color: "#f90" },
+    textureMemory: { desc: "GFX Texture Mem(M)" },
+    bufferMemory: { desc: "GFX Buffer Mem(M)" },
 };
 
 const _constants = {
@@ -119,19 +119,19 @@ export class Profiler extends System {
     private _eachNumWidth = 0;
     private _totalLines = 0; // total lines to display
 
-    private lastTime = 0;   // update use time
+    private lastTime = 0; // update use time
 
-    constructor () {
+    constructor() {
         super();
         if (!TEST) {
-            this._canvas = ccwindow.document.createElement('canvas');
-            this._ctx = this._canvas.getContext('2d')!;
+            this._canvas = ccwindow.document.createElement("canvas");
+            this._ctx = this._canvas.getContext("2d")!;
             this._canvasArr.push(this._canvas);
         }
     }
 
-    init (): void {
-        const showFPS = !!settings.querySettings(Settings.Category.PROFILING, 'showFPS');
+    init(): void {
+        const showFPS = !!settings.querySettings(Settings.Category.PROFILING, "showFPS");
         if (showFPS) {
             this.showStats();
         } else {
@@ -142,7 +142,7 @@ export class Profiler extends System {
     /**
      * @deprecated We have removed this private interface in version 3.8, please use the public interface get stats instead.
      */
-    public get _stats (): IProfilerState | null {
+    public get _stats(): IProfilerState | null {
         warnID(16381);
         return this._profilerStats;
     }
@@ -151,15 +151,15 @@ export class Profiler extends System {
      * @zh 获取引擎运行性能状态
      * @en Get engine performance status
      */
-    public get stats (): IProfilerState | null {
+    public get stats(): IProfilerState | null {
         return this._profilerStats;
     }
 
-    public isShowingStats (): boolean {
+    public isShowingStats(): boolean {
         return this._showFPS;
     }
 
-    public hideStats (): void {
+    public hideStats(): void {
         if (this._showFPS) {
             if (this._rootNode) {
                 this._rootNode.active = false;
@@ -178,7 +178,7 @@ export class Profiler extends System {
         }
     }
 
-    public showStats (): void {
+    public showStats(): void {
         if (!this._showFPS) {
             if (!this._device) {
                 const root = cclegacy.director.root as Root;
@@ -210,7 +210,7 @@ export class Profiler extends System {
         }
     }
 
-    public generateCanvas (): void {
+    public generateCanvas(): void {
         if (this._canvasDone) {
             return;
         }
@@ -227,22 +227,16 @@ export class Profiler extends System {
         this._canvas.style.height = `${this._canvas.height}`;
 
         this._ctx.font = `${_constants.fontSize}px Arial`;
-        this._ctx.textBaseline = 'top';
-        this._ctx.fillStyle = '#fff';
+        this._ctx.textBaseline = "top";
+        this._ctx.fillStyle = "#fff";
 
-        this._texture = this._device!.createTexture(new TextureInfo(
-            TextureType.TEX2D,
-            TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST,
-            Format.RGBA8,
-            textureWidth,
-            textureHeight,
-        ));
+        this._texture = this._device!.createTexture(new TextureInfo(TextureType.TEX2D, TextureUsageBit.SAMPLED | TextureUsageBit.TRANSFER_DST, Format.RGBA8, textureWidth, textureHeight));
 
         this._region.texExtent.width = textureWidth;
         this._region.texExtent.height = textureHeight;
     }
 
-    public generateStats (): void {
+    public generateStats(): void {
         if (this._statsDone || !this._ctx || !this._canvas) {
             return;
         }
@@ -250,7 +244,7 @@ export class Profiler extends System {
         this._profilerStats = null;
         const now = performance.now();
 
-        this._ctx.textAlign = 'left';
+        this._ctx.textAlign = "left";
         let i = 0;
         for (const id in _profileInfo) {
             const element = _profileInfo[id] as ICounterOption;
@@ -259,7 +253,7 @@ export class Profiler extends System {
             i++;
         }
         this._totalLines = i;
-        this._wordHeight = this._totalLines * this._lineHeight / this._canvas.height;
+        this._wordHeight = (this._totalLines * this._lineHeight) / this._canvas.height;
         for (let j = 0; j < _characters.length; ++j) {
             const offset = this._ctx.measureText(_characters[j]).width;
             this._eachNumWidth = Math.max(this._eachNumWidth, offset);
@@ -274,16 +268,16 @@ export class Profiler extends System {
         this._device!.copyTexImagesToTexture(this._canvasArr, this._texture!, this._regionArr);
     }
 
-    public generateNode (): void {
+    public generateNode(): void {
         if (this._rootNode && this._rootNode.isValid) {
             return;
         }
 
-        this._rootNode = new Node('PROFILER_NODE');
+        this._rootNode = new Node("PROFILER_NODE");
         this._rootNode._objFlags = cclegacy.Object.Flags.DontSave | cclegacy.Object.Flags.HideInHierarchy;
         cclegacy.game.addPersistRootNode(this._rootNode);
 
-        const managerNode = new Node('Profiler_Root');
+        const managerNode = new Node("Profiler_Root");
         managerNode.parent = this._rootNode;
 
         const height = _constants.quadHeight;
@@ -292,21 +286,21 @@ export class Profiler extends System {
         const scale = rowHeight / _constants.fontSize;
         const columnWidth = this._eachNumWidth * this._canvas!.width * scale;
         const vertexPos: number[] = [
-            0,      height, 0, // top-left
-            lWidth, height, 0, // top-right
-            lWidth,      0, 0, // bottom-right
-            0,           0, 0, // bottom-left
+            0,
+            height,
+            0, // top-left
+            lWidth,
+            height,
+            0, // top-right
+            lWidth,
+            0,
+            0, // bottom-right
+            0,
+            0,
+            0, // bottom-left
         ];
-        const vertexindices: number[] = [
-            0, 2, 1,
-            0, 3, 2,
-        ];
-        const vertexUV: number[] = [
-            0, 0, -1, 0,
-            1, 0, -1, 0,
-            1, this._wordHeight, -1, 0,
-            0, this._wordHeight, -1, 0,
-        ];
+        const vertexindices: number[] = [0, 2, 1, 0, 3, 2];
+        const vertexUV: number[] = [0, 0, -1, 0, 1, 0, -1, 0, 1, this._wordHeight, -1, 0, 0, this._wordHeight, -1, 0];
         let offset = 0;
         for (let i = 0; i < this._totalLines; i++) {
             for (let j = 0; j < _constants.segmentsPerLine; j++) {
@@ -334,12 +328,12 @@ export class Profiler extends System {
         });
 
         const _material = new Material();
-        _material.initialize({ effectName: 'util/profiler' });
+        _material.initialize({ effectName: "util/profiler" });
 
-        const pass = this.pass = _material.passes[0];
-        const hTexture = pass.getBinding('mainTexture');
-        const bDigits = pass.getBinding('digits');
-        const bOffset = pass.getBinding('offset');
+        const pass = (this.pass = _material.passes[0]);
+        const hTexture = pass.getBinding("mainTexture");
+        const bDigits = pass.getBinding("digits");
+        const bOffset = pass.getBinding("offset");
         pass.bindTexture(hTexture, this._texture!);
         this.digitsData = pass.blocks[bDigits];
         this.offsetData = pass.blocks[bOffset];
@@ -351,7 +345,7 @@ export class Profiler extends System {
         this._inited = true;
     }
 
-    public beforeUpdate (): void {
+    public beforeUpdate(): void {
         if (!this._profilerStats) {
             return;
         }
@@ -361,7 +355,7 @@ export class Profiler extends System {
         (this._profilerStats.logic.counter as PerfCounter).start(now);
     }
 
-    public afterUpdate (): void {
+    public afterUpdate(): void {
         if (!this._profilerStats) {
             return;
         }
@@ -374,7 +368,7 @@ export class Profiler extends System {
         }
     }
 
-    public beforePhysics (): void {
+    public beforePhysics(): void {
         if (!this._profilerStats) {
             return;
         }
@@ -383,7 +377,7 @@ export class Profiler extends System {
         (this._profilerStats.physics.counter as PerfCounter).start(now);
     }
 
-    public afterPhysics (): void {
+    public afterPhysics(): void {
         if (!this._profilerStats) {
             return;
         }
@@ -392,7 +386,7 @@ export class Profiler extends System {
         (this._profilerStats.physics.counter as PerfCounter).end(now);
     }
 
-    public beforeDraw (): void {
+    public beforeDraw(): void {
         if (!this._profilerStats || !this._inited) {
             return;
         }
@@ -401,9 +395,11 @@ export class Profiler extends System {
         const clipSpaceSignY = this._device!.capabilities.clipSpaceSignY;
         if (surfaceTransform !== this.offsetData[3]) {
             const preTransform = preTransforms[surfaceTransform];
-            let x = -0.9; let y = -0.9 * clipSpaceSignY;
+            let x = -0.9;
+            let y = -0.9 * clipSpaceSignY;
             if (sys.isXR) {
-                x = -0.5; y = -0.5 * clipSpaceSignY;
+                x = -0.5;
+                y = -0.5 * clipSpaceSignY;
             }
             this.offsetData[0] = x * preTransform[0] + y * preTransform[2];
             this.offsetData[1] = x * preTransform[1] + y * preTransform[3];
@@ -423,7 +419,7 @@ export class Profiler extends System {
         (this._profilerStats.render.counter as PerfCounter).start(now);
     }
 
-    public afterRender (): void {
+    public afterRender(): void {
         if (!this._profilerStats || !this._inited) {
             return;
         }
@@ -432,7 +428,7 @@ export class Profiler extends System {
         (this._profilerStats.present.counter as PerfCounter).start(now);
     }
 
-    public afterPresent (): void {
+    public afterPresent(): void {
         if (!this._profilerStats || !this._inited) {
             return;
         }
@@ -464,14 +460,32 @@ export class Profiler extends System {
                 const index = i * _constants.segmentsPerLine + j;
                 const character = result[result.length - (_constants.segmentsPerLine - j)];
                 let offset = _string2offset[character];
-                if (offset === undefined) { offset = 11; }
+                if (offset === undefined) {
+                    offset = 11;
+                }
                 view[index] = offset;
             }
             i++;
         }
     }
+
+    public get_BufferMemory(): number {
+        if (!this._device) {
+            this._device = deviceManager.gfxDevice;
+        }
+        const device = this._device!;
+        return device.memoryStatus.bufferSize / (1024 * 1024);
+    }
+
+    public get_TextureMemory(): number {
+        if (!this._device) {
+            this._device = deviceManager.gfxDevice;
+        }
+        const device = this._device!;
+        return device.memoryStatus.textureSize / (1024 * 1024);
+    }
 }
 
 export const profiler = new Profiler();
-director.registerSystem('profiler', profiler, 0);
+director.registerSystem("profiler", profiler, 0);
 cclegacy.profiler = profiler;
