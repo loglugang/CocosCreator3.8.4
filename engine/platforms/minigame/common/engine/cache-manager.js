@@ -236,7 +236,11 @@ const cacheManager = {
     },
 
     makeBundleFolder (bundleName) {
-        makeDirSync(`${this.cacheDir}/${bundleName}`, true);
+        exists(`${this.cacheDir}/${bundleName}`,(isExists)=>{
+            if(!isExists){
+                makeDirSync(`${this.cacheDir}/${bundleName}`, true);
+            }
+        });
     },
 
     unzipAndCacheBundle (id, zipFilePath, cacheBundleRoot, onComplete) {

@@ -18,7 +18,7 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  THE SOFTWARE.
  ****************************************************************************/
-const { getUserDataPath, readJsonSync, makeDirSync, writeFileSync, copyFile, downloadFile, deleteFile, rmdirSync, unzip, isOutOfStorage } = require('./fs-utils');
+const { getUserDataPath, readJsonSync, makeDirSync, writeFileSync, copyFile, downloadFile, deleteFile, rmdirSync, unzip, isOutOfStorage, exists } = require('./fs-utils');
 
 let checkNextPeriod = false;
 let writeCacheFileList = null;
@@ -229,7 +229,11 @@ const cacheManager = {
     },
 
     makeBundleFolder (bundleName) {
-        makeDirSync(`${this.cacheDir}/${bundleName}`, true);
+        exists(`${this.cacheDir}/${bundleName}`,(isExists)=>{
+            if(!isExists){
+                makeDirSync(`${this.cacheDir}/${bundleName}`, true);
+            }
+        });
     },
 
     unzipAndCacheBundle (id, zipFilePath, cacheBundleRoot, onComplete) {

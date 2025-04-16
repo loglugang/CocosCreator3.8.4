@@ -109,11 +109,14 @@ function download(url, func, options, onFileProgress, onComplete) {
       onComplete(err, data);
     });
   } else {
+    var st = performance.now();
     downloadFile(url, null, options.header, onFileProgress, function (err, path) {
       if (err) {
         onComplete(err, null);
         return;
       }
+      var delatTime = performance.now() - st;
+      console.warn("".concat(url, " download useTime:").concat(delatTime));
       func(path, options, function (err, data) {
         if (!err) {
           cacheManager.tempFiles.add(url, path);
@@ -845,7 +848,12 @@ var cacheManager = {
     if (!err) this.outOfStorage = false;
   },
   makeBundleFolder: function makeBundleFolder(bundleName) {
-    makeDirSync("".concat(this.cacheDir, "/").concat(bundleName), true);
+    var _this2 = this;
+    exists("".concat(this.cacheDir, "/").concat(bundleName), function (isExists) {
+      if (!isExists) {
+        makeDirSync("".concat(_this2.cacheDir, "/").concat(bundleName), true);
+      }
+    });
   },
   unzipAndCacheBundle: function unzipAndCacheBundle(id, zipFilePath, cacheBundleRoot, onComplete) {
     var time = Date.now().toString();

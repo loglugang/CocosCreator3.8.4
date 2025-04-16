@@ -570,7 +570,8 @@ var _require = require('./fs-utils'),
   deleteFile = _require.deleteFile,
   rmdirSync = _require.rmdirSync,
   unzip = _require.unzip,
-  isOutOfStorage = _require.isOutOfStorage;
+  isOutOfStorage = _require.isOutOfStorage,
+  exists = _require.exists;
 var checkNextPeriod = false;
 var writeCacheFileList = null;
 var cleaning = false;
@@ -774,7 +775,12 @@ var cacheManager = {
     if (!err) this.outOfStorage = false;
   },
   makeBundleFolder: function makeBundleFolder(bundleName) {
-    makeDirSync("".concat(this.cacheDir, "/").concat(bundleName), true);
+    var _this2 = this;
+    exists("".concat(this.cacheDir, "/").concat(bundleName), function (isExists) {
+      if (!isExists) {
+        makeDirSync("".concat(_this2.cacheDir, "/").concat(bundleName), true);
+      }
+    });
   },
   unzipAndCacheBundle: function unzipAndCacheBundle(id, zipFilePath, cacheBundleRoot, onComplete) {
     var time = Date.now().toString();
