@@ -109,14 +109,14 @@ function download(url, func, options, onFileProgress, onComplete) {
       onComplete(err, data);
     });
   } else {
-    var st = performance.now();
+    // let st = performance.now();
     downloadFile(url, null, options.header, onFileProgress, function (err, path) {
       if (err) {
         onComplete(err, null);
         return;
       }
-      var delatTime = performance.now() - st;
-      console.warn("".concat(url, " download useTime:").concat(delatTime));
+      // const delatTime = performance.now()-st;
+      // console.warn(`${url} download useTime:${delatTime}----st:${st}`);
       func(path, options, function (err, data) {
         if (!err) {
           cacheManager.tempFiles.add(url, path);
