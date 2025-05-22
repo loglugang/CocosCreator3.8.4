@@ -637,10 +637,8 @@ export class Graphics extends UIRenderer {
 
             const renderMesh = new RenderingSubMesh([vertexBuffer], attributes, PrimitiveMode.TRIANGLE_LIST, indexBuffer);
             renderMesh.subMeshIdx = 0;
-            if (this.isValid && this.getMaterialInstance(0)) {
-                this.model.initSubModel(idx, renderMesh, this.getMaterialInstance(0)!);
-                this._graphicsUseSubMeshes.push(renderMesh);
-            }
+            this.model.initSubModel(idx, renderMesh, this.getMaterialInstance(0)!);
+            this._graphicsUseSubMeshes.push(renderMesh);
         }
     }
 
@@ -652,10 +650,6 @@ export class Graphics extends UIRenderer {
 
         const renderDataList = impl && impl.getRenderDataList();
         if (renderDataList.length <= 0 || !this.model) {
-            return;
-        }
-
-        if (this.model.subModels.length == 0 || this.model.subModels.length < renderDataList.length) {
             return;
         }
 
@@ -681,6 +675,10 @@ export class Graphics extends UIRenderer {
     }
 
     protected _render(render: IBatcher): void {
+        if (!this.getMaterialInstance(0)) {
+            return;
+        }
+
         if (this._isNeedUploadData) {
             if (this.impl) {
                 const renderDataList = this.impl.getRenderDataList();
