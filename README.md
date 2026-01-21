@@ -142,20 +142,6 @@
         });
     },
 
-6.解决Sprite显示和contentSize不一致问题
-    修改文件：engine\cocos\2d\framework\ui-renderer-manager.ts
-    public updateAllDirtyRenderers(): void {
-        const dirtyRenderers = this._dirtyRenderers;
-        for (let i = 0; i < this._dirtyRenderers.length; i++) {
-            if (DEBUG) {
-                assert(dirtyRenderers[i]._internalId !== -1);
-            }
-            dirtyRenderers[i].updateRenderer();
-            dirtyRenderers[i]._dirtyVersion = -1; //[自定义] 每次渲染完后，重置 _dirtyVersion ，如果再次触发了mark ，也能再次加入队列继续渲染
-        }
-        this._dirtyRenderers.length = 0;
-        this._dirtyVersion++;
-    }
 //
 engine\platform\runtime\common\engine\fs-utils.js 影响adapter\runtime下的文件
 //各平台的文件系统在对应模块下
