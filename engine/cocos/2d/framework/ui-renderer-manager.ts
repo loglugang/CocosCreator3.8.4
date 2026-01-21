@@ -22,23 +22,23 @@
  THE SOFTWARE.
 */
 
-import { DEBUG } from 'internal:constants';
-import { assert, js } from '../../core';
-import { UIMeshRenderer } from '../components';
-import { UIRenderer } from './ui-renderer';
+import { DEBUG } from "internal:constants";
+import { assert, js } from "../../core";
+import { UIMeshRenderer } from "../components";
+import { UIRenderer } from "./ui-renderer";
 
 export class UIRendererManager {
     private _allRenderers: (UIRenderer | UIMeshRenderer)[] = [];
     private _dirtyRenderers: (UIRenderer | UIMeshRenderer)[] = [];
     private _dirtyVersion = 0;
-    public addRenderer (uiRenderer: UIRenderer | UIMeshRenderer): void {
+    public addRenderer(uiRenderer: UIRenderer | UIMeshRenderer): void {
         if (uiRenderer._internalId === -1) {
             uiRenderer._internalId = this._allRenderers.length;
             this._allRenderers.push(uiRenderer);
         }
     }
 
-    public removeRenderer (uiRenderer: UIRenderer | UIMeshRenderer): void {
+    public removeRenderer(uiRenderer: UIRenderer | UIMeshRenderer): void {
         if (uiRenderer._internalId !== -1) {
             if (DEBUG) {
                 assert(this._allRenderers[uiRenderer._internalId] === uiRenderer);
@@ -54,20 +54,21 @@ export class UIRendererManager {
         }
     }
 
-    public markDirtyRenderer (uiRenderer: UIRenderer | UIMeshRenderer): void {
+    public markDirtyRenderer(uiRenderer: UIRenderer | UIMeshRenderer): void {
         if (uiRenderer._dirtyVersion !== this._dirtyVersion && uiRenderer._internalId !== -1) {
             this._dirtyRenderers.push(uiRenderer);
             uiRenderer._dirtyVersion = this._dirtyVersion;
         }
     }
 
-    public updateAllDirtyRenderers (): void {
+    public updateAllDirtyRenderers(): void {
         const dirtyRenderers = this._dirtyRenderers;
         for (let i = 0; i < this._dirtyRenderers.length; i++) {
             if (DEBUG) {
                 assert(dirtyRenderers[i]._internalId !== -1);
             }
             dirtyRenderers[i].updateRenderer();
+            dirtyRenderers[i]._dirtyVersion = -1;
         }
         this._dirtyRenderers.length = 0;
         this._dirtyVersion++;
