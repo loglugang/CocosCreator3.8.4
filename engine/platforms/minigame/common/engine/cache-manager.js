@@ -189,6 +189,7 @@ const cacheManager = {
         } else {
             caches.length = Math.floor(caches.length / 3);
         }
+        if(caches.length === 0) return; //缓存为空，就不要清理了
         for (let i = 0, l = caches.length; i < l; i++) {
             const cacheKey = `${cc.assetManager.utils.getUuidFromURL(caches[i].originUrl)}@native`;
             cc.assetManager._files.remove(cacheKey);
